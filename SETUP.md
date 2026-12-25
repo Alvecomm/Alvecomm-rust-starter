@@ -27,7 +27,7 @@ You need Rust (stable), git, and, for step 7, the GitHub CLI `gh` signed in (`gh
 git clone --depth 1 https://github.com/Alvecomm/Alvecomm-rust-starter <package-name>
 cd <package-name>
 ```
-Then delete `.git/`, `tools/`, `SETUP.md`, `SUPPORT.md`, `.github/FUNDING.yml` and `assets/brand/` (the starter's own tooling and Alvecomm branding).
+Then delete `.git/`, `tools/`, `SETUP.md`, `SUPPORT.md`, `CONTRIBUTING.md`, `.github/FUNDING.yml`, `assets/brand/` and `docs/` (the starter's own tooling and Alvecomm branding).
 
 ## 5. Rename
 - `Cargo.toml` and `Cargo.lock`: `name = "alvecomm-app"` → `name = "<package-name>"` (only the package's own entry).
