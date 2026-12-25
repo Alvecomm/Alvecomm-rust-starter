@@ -55,7 +55,7 @@ gh label create release:minor -R <owner>/<package-name> -c FBCA04 --force
 gh label create release:patch -R <owner>/<package-name> -c 0E8A16 --force
 gh label create release:none  -R <owner>/<package-name> -c CCCCCC --force
 ```
-Use `--public` instead of `--private` for an open-source app. If your GitHub plan allows it, protect `main` so it requires a PR and a passing CI check.
+Use `--public` instead of `--private` for an open-source app. If your GitHub plan allows it, protect `main` so it requires a PR and the `ci-result` check (it always reports, so docs-only PRs aren't blocked).
 
 ## 8. Done
 From here, every change follows `AGENTS.md`: issue → branch → PR with a `release:*` label → squash merge. Only you release: GitHub → Actions → Release.

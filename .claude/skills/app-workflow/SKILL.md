@@ -18,7 +18,7 @@ This repo was created from [Alvecomm-rust-starter](https://github.com/Alvecomm/A
   - `gh repo edit --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false --delete-branch-on-merge`
   - `gh api -X PATCH repos/{owner}/{repo} -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY`
   - Labels: `release:major` (B60205), `release:minor` (FBCA04), `release:patch` (0E8A16), `release:none` (CCCCCC).
-  - If the plan allows it, protect `main`: require a PR and passing CI.
+  - If the plan allows it, protect `main`: require a PR and the `ci-result` check (it always reports, so docs-only PRs aren't blocked).
 
 ## 2. Every feature or fix
 1. **Issue first.** Work from a GitHub issue; if there is none, create one with `gh issue create`. Larger plans go through `to-spec` and `to-tickets`.
