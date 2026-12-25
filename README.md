@@ -156,7 +156,7 @@ If it saves you time or helps you ship better desktop apps, consider supporting 
 
 👉 https://github.com/sponsors/Alvecomm
 
-Other ways to help: star the repository, share it, and open issues with feedback or results. See [SUPPORT.md](SUPPORT.md).
+Other ways to help: star the repository, share it, open issues with feedback, or pick up a [good first issue](https://github.com/Alvecomm/Alvecomm-rust-starter/labels/good%20first%20issue). See [CONTRIBUTING.md](CONTRIBUTING.md) and [SUPPORT.md](SUPPORT.md).
 
 ---
 

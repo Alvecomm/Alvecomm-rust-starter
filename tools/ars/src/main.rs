@@ -354,8 +354,10 @@ fn fetch_template(template: &str, target: &Path) -> Result<(), String> {
         "tools",
         "SETUP.md",
         "SUPPORT.md",
+        "CONTRIBUTING.md",
         ".github/FUNDING.yml",
         "assets/brand",
+        "docs",
     ] {
         let path = target.join(p);
         if path.is_dir() {
