@@ -348,7 +348,15 @@ fn fetch_template(template: &str, target: &Path) -> Result<(), String> {
             "git clone",
         )?;
     }
-    for p in [".git", "tools", "SETUP.md"] {
+    // The starter's own tooling, docs and Alvecomm branding/funding don't belong in generated apps.
+    for p in [
+        ".git",
+        "tools",
+        "SETUP.md",
+        "SUPPORT.md",
+        ".github/FUNDING.yml",
+        "assets/brand",
+    ] {
         let path = target.join(p);
         if path.is_dir() {
             fs::remove_dir_all(&path).map_err(|e| format!("removing {p}: {e}"))?;
