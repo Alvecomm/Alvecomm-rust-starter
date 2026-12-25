@@ -1,0 +1,11 @@
+[package]
+name = "ars"
+version = "0.1.0"
+edition = "2024"
+description = "Alvecomm Rust Start: create a new desktop app from Alvecomm-rust-starter"
+license = "MIT"
+repository = "https://github.com/Alvecomm/Alvecomm-rust-starter"
+publish = false
+
+# Standalone crate (not part of the template app). No dependencies, so it installs fast.
+[dependencies]

@@ -1,0 +1,34 @@
+[package]
+name = "alvecomm-app"
+# Stays 0.0.0 in the repo. The Release workflow stamps the real version at build time.
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+directories = "6.0.0"
+# OpenGL (glow) renderer: ~14 MB exe instead of ~21 MB with wgpu. To use wgpu instead, replace "glow"
+# with "wgpu" (better on machines with poor OpenGL drivers, e.g. some remote desktops).
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "persistence", "wayland", "x11"] }
+egui-phosphor = "0.15.0"
+keyring = "4.2"
+self-replace = "1.5.1"
+semver = "1.0.28"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+tracing = "0.1.45"
+tracing-appender = "0.2.6"
+tracing-subscriber = "0.3.24"
+ureq = { version = "3.6.0", features = ["json"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# Dependencies (egui included) run fast in debug builds; your own code still rebuilds quickly.
+[profile.dev.package."*"]
+opt-level = 2

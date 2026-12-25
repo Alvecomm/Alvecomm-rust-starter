@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SQLX_OFFLINE: "true"  # use committed .sqlx/ query data; harmless without sqlx
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+# starter-only:start
+  ars:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/ars
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/ars
+      - run: cargo fmt -- --check
+      - run: cargo clippy -- -D warnings
+      - run: cargo test
+      - name: Generate an app from this checkout and build it
+        run: |
+          git config --global user.email "ci@example.com"
+          git config --global user.name "CI"
+          cargo run -- new ci-test-app --template ../.. --dir "$RUNNER_TEMP" --display-name "CI Test" --owner ci-owner --db none --yes
+          cd "$RUNNER_TEMP/ci-test-app"
+          cargo build
+          cargo test
+# starter-only:end
