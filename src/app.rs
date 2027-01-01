@@ -440,11 +440,35 @@ fn now_secs() -> u64 {
 }
 
 fn ago(t: u64) -> String {
-    let s = now_secs().saturating_sub(t);
+    ago_text(now_secs().saturating_sub(t))
+}
+
+fn ago_text(s: u64) -> String {
     match s {
         0..60 => "just now".into(),
         60..3600 => format!("{} min ago", s / 60),
         3600..86400 => format!("{} h ago", s / 3600),
+        86400..172800 => "1 day ago".into(),
         _ => format!("{} days ago", s / 86400),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ago_text;
+
+    #[test]
+    fn elapsed_time_uses_whole_units_and_singular_day() {
+        for (seconds, expected) in [
+            (0, "just now"),
+            (59, "just now"),
+            (60, "1 min ago"),
+            (3600, "1 h ago"),
+            (86400, "1 day ago"),
+            (172799, "1 day ago"),
+            (3 * 86400, "3 days ago"),
+        ] {
+            assert_eq!(ago_text(seconds), expected);
+        }
     }
 }
