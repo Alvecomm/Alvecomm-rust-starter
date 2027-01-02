@@ -28,6 +28,7 @@ Options:
   --public                Make that repo public (default: private)
   --dir <folder>          Where to create the app folder (default: current folder)
   --template <url|path>   Template repo or local folder (default: the official starter)
+  --no-git                Don't run git init, the first commit or the identity check
   --yes                   Don't ask; use defaults for anything not given
   -h, --help              Show this help
 ";
@@ -63,6 +64,7 @@ struct Options {
     dir: Option<PathBuf>,
     template: Option<String>,
     yes: bool,
+    no_git: bool,
 }
 
 fn main() -> ExitCode {
@@ -111,6 +113,7 @@ fn parse(args: &[String]) -> Result<Options, String> {
             "--template" => o.template = Some(value(a)?),
             "--github" => o.github = true,
             "--public" => o.public = true,
+            "--no-git" => o.no_git = true,
             "--yes" | "-y" => o.yes = true,
             "-h" | "--help" => return Err(USAGE.into()),
             s if s.starts_with('-') => return Err(format!("unknown option {s}")),
@@ -126,6 +129,11 @@ fn parse(args: &[String]) -> Result<Options, String> {
         && !DB_CHOICES.iter().any(|(k, _)| k == db)
     {
         return Err(format!("--db must be one of: {}", keys(DB_CHOICES)));
+    }
+    if o.no_git && o.github {
+        return Err(
+            "--no-git and --github can't be used together: pushing a repo needs git.".into(),
+        );
     }
     Ok(o)
 }
@@ -205,7 +213,9 @@ fn new_app(mut o: Options) -> Result<(), String> {
         return Err(format!("{} already exists", target.display()));
     }
     require_tool("git")?;
-    require_git_identity()?;
+    if !o.no_git {
+        require_git_identity()?;
+    }
 
     let display = o
         .display_name
@@ -254,18 +264,22 @@ fn new_app(mut o: Options) -> Result<(), String> {
     fetch_template(&template, &target)?;
     customize(&target, &o.name, &display, &owner, db_line)?;
 
-    git(&target, &["init", "-q", "-b", "main"])?;
-    git(&target, &["add", "-A"])?;
-    git(
-        &target,
-        &[
-            "commit",
-            "-q",
-            "-m",
-            "chore: start from Alvecomm-rust-starter",
-        ],
-    )?;
-    println!("  git repository initialised on main");
+    if o.no_git {
+        println!("  skipping git init and first commit (--no-git)");
+    } else {
+        git(&target, &["init", "-q", "-b", "main"])?;
+        git(&target, &["add", "-A"])?;
+        git(
+            &target,
+            &[
+                "commit",
+                "-q",
+                "-m",
+                "chore: start from Alvecomm-rust-starter",
+            ],
+        )?;
+        println!("  git repository initialised on main");
+    }
 
     if github {
         create_github_repo(&target, &owner, &o.name, public)?;
@@ -619,5 +633,14 @@ mod tests {
         assert_eq!(o.db.as_deref(), Some("sqlite"));
         assert!(o.github && o.yes && !o.public);
         assert!(parse(&["x".into(), "--db".into(), "mongo".into()]).is_err());
+    }
+
+    #[test]
+    fn parses_no_git_flag() {
+        let o = parse(&["my-app".into(), "--no-git".into()]).unwrap();
+        assert!(o.no_git);
+        assert!(!o.github);
+        // --no-git and --github are mutually exclusive.
+        assert!(parse(&["my-app".into(), "--no-git".into(), "--github".into()]).is_err());
     }
 }
